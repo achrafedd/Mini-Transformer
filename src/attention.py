@@ -39,7 +39,7 @@ class Attention(nn.Module):
         score = score / (D // self.num_heads) ** 0.5 
 
         # causal masking
-        mask = torch.ones(T, T, dtype=bool).triu(diagonal=1)
+        mask = torch.ones(T, T, dtype=bool, device=x.device).triu(diagonal=1)
         score = score.masked_fill(mask, float("-inf"))
 
         # softmax to make the tensor values from 0 to 1
