@@ -6,17 +6,17 @@ class Attention(nn.Module):
         super().__init__()
         self.d_model = d_model
         self.num_heads = num_heads
-        self.Wq = nn.Parameter(torch.randn(d_model, d_model))
-        self.Wk = nn.Parameter(torch.randn(d_model, d_model))
-        self.Wv = nn.Parameter(torch.randn(d_model, d_model))
-        self.Wo = nn.Parameter(torch.randn(d_model, d_model))
+        self.Wq = nn.Parameter(torch.randn(d_model, d_model) * 0.02)
+        self.Wk = nn.Parameter(torch.randn(d_model, d_model) * 0.02)
+        self.Wv = nn.Parameter(torch.randn(d_model, d_model) * 0.02)
+        self.Wo = nn.Parameter(torch.randn(d_model, d_model) * 0.02)
 
     def forward(self, x: torch.Tensor):
 
         # The projection phase of Q, K and V.
-        Q = self.W_q @ x
-        K = self.W_k @ x
-        V = self.W_v @ x
+        Q = x @ self.Wq
+        K = x @ self.Wk
+        V = x @ self.Wv
 
         # extract the batch tokens and dimensions size.
         B = x.shape[0]
@@ -24,9 +24,9 @@ class Attention(nn.Module):
         D = x.shape[2]
 
         # Split the Vectors for multi-head attention
-        Q = Q.reshape(B, T, D, self.d_model // self.num_heads)
-        K = K.reshape(B, T, D, self.d_model // self.num_heads)
-        V = V.reshape(B, T, D, self.d_model // self.num_heads)
+        Q = Q.reshape(B, T, self.num_heads, D // self.num_heads)
+        K = K.reshape(B, T, self.num_heads, D // self.num_heads)
+        V = V.reshape(B, T, self.num_heads, D // self.num_heads)
 
         # transpose swap the selectd vectors on the tansor with indecis
         Q = Q.transpose(1, 2)
@@ -39,7 +39,7 @@ class Attention(nn.Module):
         score = score / (D // self.num_heads) ** 0.5 
 
         # softmax to make the tensor values from 0 to 1
-        attention = torch.softmax(score, dim=1)
+        attention = torch.softmax(score, dim=-1)
         output = attention @ V
         output = output.transpose(1, 2)
         output = output.reshape(B, T, D)
