@@ -11,7 +11,7 @@ class Attention(nn.Module):
         self.Wv = nn.Parameter(torch.randn(d_model, d_model))
         self.Wo = nn.Parameter(torch.randn(d_model, d_model))
 
-    def attention(self, x: torch.Tensor):
+    def forward(self, x: torch.Tensor):
 
         # The projection phase of Q, K and V.
         Q = self.W_q @ x
