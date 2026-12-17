@@ -18,3 +18,14 @@ class TransformerBlock(nn.Module):
         ax = x + self.attention(self.norm1(x))
         y = ax + self.feed_forward(self.norm2(ax))
         return y
+
+class Transformer(nn.Module):
+    def __init__(self, d_model: int, num_heads: int, d_ff: int, num_layers: int):
+        super().__init__()
+        self.blocks = nn.ModuleList(TransformerBlock(d_model, num_heads, d_ff) for _ in range(num_layers))
+        self.norm = LayerNorm(d_model)
+
+    def forward(self, x: torch.Tensor):
+        for block in self.blocks:
+            x = block(x)
+        return self.norm(x)
