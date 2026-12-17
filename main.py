@@ -1,36 +1,32 @@
 # import torch
 
-# x = torch.randn(5, 10)
-
-# ids = torch.tensor([0, 2])
+# x = torch.randn(10, 7)
 # print(x)
-# print(x[ids])
+# print(x[:2])
 
 import torch
-from src.embedding import TokenEmbedding
+from src.embedding import PositionalEmbedding
 
-embd = TokenEmbedding(10, 5)
-# error for negative value
-try:
-    ids1 = torch.tensor([-3, 4, 5])
-    output = embd(ids1)
-    print(output)
-except ValueError as e:
-    print(e)
-
-# error for value bigger then vocab size
-try:
-    ids2 = torch.tensor([4, 5, 20])
-    output = embd(ids2)
-    print(output)
-except ValueError as e:
-    print(e)
-
-
+pos = PositionalEmbedding(126, 10)
 # works fine
 try:
-    ids1 = torch.tensor([3, 4, 5])
-    output = embd(ids1)
+    output = pos(3)
+    print(output)
+except ValueError as e:
+    print(e)
+
+
+# error for negative value
+try:
+    output = pos(-100)
+    print(output)
+except ValueError as e:
+    print(e)
+
+
+# error for value bigger then max sequence length
+try:
+    output = pos(1000000)
     print(output)
 except ValueError as e:
     print(e)
