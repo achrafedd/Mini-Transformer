@@ -1,11 +1,14 @@
-from src.tokenizer import Tokenizer
+import torch
+from src.dataset import get_batch
 
-text = "hello, world!"
-tokenizer = Tokenizer(text)
+data = torch.arange(100)
 
-demo = "hello"
+X, Y = get_batch(data, batch_size=3, seq_len=4)
 
-encoded_text = tokenizer.encode(demo)
-print(encoded_text)
-decoded_text = tokenizer.decode(encoded_text)
-print(decoded_text)
+print(X)
+print(Y)
+
+assert X.shape == (3, 4)
+assert Y.shape == (3, 4)
+
+assert torch.equal(X[:, 1:], Y[:, :-1])
