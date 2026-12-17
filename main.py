@@ -1,8 +1,12 @@
 import torch
-from src.noramlization import LayerNorm
+from src.transformer import TransformerBlock
 
-x = torch.randn(1, 7, 4)
+x = torch.randn(1, 7, 512)
 
-print(x)
-norm = LayerNorm(4)
-print(norm(x))
+block = TransformerBlock(512, 8, 2048)
+y = block(x)
+
+assert y.shape == x.shape
+assert torch.isfinite(y).all()
+
+print(y.shape)

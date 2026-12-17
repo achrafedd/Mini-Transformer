@@ -13,6 +13,5 @@ class LayerNorm(nn.Module):
         variance = torch.var(x, dim=-1, keepdim=True, correction=0)
 
         y = (x - mean) / torch.sqrt(variance + self.eps)
-        print(y.shape)
         y2 = y * self.gamma + self.beta
         return y2
