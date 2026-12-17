@@ -1,32 +1,29 @@
-# import torch
-
-# x = torch.randn(10, 7)
-# print(x)
-# print(x[:2])
-
 import torch
-from src.embedding import PositionalEmbedding
+from src.gpt import GPT
 
-pos = PositionalEmbedding(126, 10)
-# works fine
-try:
-    output = pos(3)
-    print(output)
-except ValueError as e:
-    print(e)
+model = GPT(
+    vocab_size=1000,
+    max_seq_len=128,
+    d_model=128,
+    num_heads=4,
+    d_ff=512,
+    num_layers=4
+)
 
+tokens = torch.randint(0, 1000, (2, 8))
+logits = model(tokens)
 
-# error for negative value
-try:
-    output = pos(-100)
-    print(output)
-except ValueError as e:
-    print(e)
+print("Input:", tokens.shape)
+print("Output:", logits.shape)
+print("Parameters:", sum(p.numel() for p in model.parameters()))
 
+assert logits.shape == (2, 8, 1000)
+assert torch.isfinite(logits).all()
 
-# error for value bigger then max sequence length
-try:
-    output = pos(1000000)
-    print(output)
-except ValueError as e:
-    print(e)
+logits.mean().backward()
+
+for name, p in model.named_parameters():
+    assert p.grad is not None, name
+    assert torch.isfinite(p.grad).all(), name
+
+print("All tests passed!")
