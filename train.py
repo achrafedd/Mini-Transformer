@@ -48,6 +48,7 @@ def evaluate_loss(model, val_data, batch_size, seq_len):
 
 for i in range(training_steps):
     x, y = get_batch(vocab[:int(len(vocab) * 0.9)], batch_size, hyper_parameters.max_seq_len)
+    x, y = x.to(device), y.to(device)
     optimizer.zero_grad()
     logits = model(x)
     loss = compute_loss(logits, y)
