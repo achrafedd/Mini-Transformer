@@ -14,15 +14,15 @@ encoded_text = tokenizer.encode(data)
 
 class HyperParameters(BaseModel):
     vocab_size: int = tokenizer.vocab_size
-    max_seq_len: int = 32
-    d_model: int = 64
+    max_seq_len: int = 128
+    d_model: int = 128
     num_heads: int = 4
-    d_ff: int = 256
-    num_layers: int = 2
+    d_ff: int = 512
+    num_layers: int = 4
 
-batch_size = 4
+batch_size = 32
 learning_rate = 0.0003
-training_steps = 200
+training_steps = 5000
 
 vocab = torch.tensor(encoded_text, dtype=torch.long)
 
