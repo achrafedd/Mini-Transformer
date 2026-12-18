@@ -31,12 +31,38 @@ hyper_parameters = HyperParameters()
 model = GPT(**hyper_parameters.model_dump())
 optimizer = torch.optim.AdamW(model.parameters(), lr=learning_rate)
 
+def evaluate_loss(model, val_data, batch_size, seq_len):
+    model.eval()
+    with torch.no_grad():
+        total  = 0
+        for _ in range(10):
+            x, y = get_batch(val_data, batch_size, seq_len)
+            logits = model(x)
+            total += compute_loss(logits, y)
+        avarage = total / 10
+    model.train()
+    return avarage
+
 for i in range(training_steps):
-    x, y = get_batch(vocab, batch_size, hyper_parameters.max_seq_len)
+    x, y = get_batch(vocab[:int(len(vocab) * 0.9)], batch_size, hyper_parameters.max_seq_len)
     optimizer.zero_grad()
     logits = model(x)
     loss = compute_loss(logits, y)
     loss.backward()
     optimizer.step()
-    if i + 1 % 20:
-        print(loss.item())
+    if (i + 1) % 20 == 0:
+        av = evaluate_loss(
+            model,
+            vocab[int(len(vocab) * 0.9):],
+            batch_size,
+            hyper_parameters.max_seq_len
+            )
+        print(f"Step {i + 1} | Train loss: {loss.item()} | Val loss : {av}")
+
+checkpoint = {
+    "model": model.state_dict(),
+    "config": hyper_parameters.model_dump(),
+    "vocab": tokenizer.sort
+}
+
+torch.save(checkpoint, "checkpoint.pt")
