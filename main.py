@@ -1,14 +1,25 @@
 import torch
-from src.dataset import get_batch
+import math
+from src.loss import compute_loss
 
-data = torch.arange(100)
+logits = torch.randn(2, 4, 1000)
+targets = torch.randint(0, 1000, (2, 4))
 
-X, Y = get_batch(data, batch_size=3, seq_len=4)
+loss = compute_loss(logits, targets)
 
-print(X)
-print(Y)
+assert loss.ndim == 0
+assert torch.isfinite(loss)
+assert loss >= 0
 
-assert X.shape == (3, 4)
-assert Y.shape == (3, 4)
+print("Test 1 passed:", loss.item())
 
-assert torch.equal(X[:, 1:], Y[:, :-1])
+logits = torch.zeros(2, 4, 1000)
+targets = torch.randint(0, 1000, (2, 4))
+
+loss = compute_loss(logits, targets)
+
+expected = math.log(1000)
+
+assert abs(loss.item() - expected) < 1e-5
+
+print("Test 2 passed:", loss.item())
