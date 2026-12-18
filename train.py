@@ -5,6 +5,8 @@ from src.dataset import get_batch
 from src.loss import compute_loss
 from pydantic import BaseModel
 
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+print("Training on:", device)
 
 with open('input.txt') as f:
     data = f.read()
@@ -28,7 +30,7 @@ vocab = torch.tensor(encoded_text, dtype=torch.long)
 
 hyper_parameters = HyperParameters()
 
-model = GPT(**hyper_parameters.model_dump())
+model = GPT(**hyper_parameters.model_dump()).to(device)
 optimizer = torch.optim.AdamW(model.parameters(), lr=learning_rate)
 
 def evaluate_loss(model, val_data, batch_size, seq_len):
@@ -37,6 +39,7 @@ def evaluate_loss(model, val_data, batch_size, seq_len):
         total  = 0
         for _ in range(10):
             x, y = get_batch(val_data, batch_size, seq_len)
+            x, y = x.to(device), y.to(device)
             logits = model(x)
             total += compute_loss(logits, y)
         avarage = total / 10
